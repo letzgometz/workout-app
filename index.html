@@ -461,13 +461,20 @@
 </div>
 
 <script>
+    window.onerror = function(msg, url, line) {
+        var list = document.getElementById('exerciseList');
+        if (list) {
+            list.innerHTML = '<div style="background:#7f1d1d;color:#fecaca;padding:12px;border-radius:8px;">Script error on line ' + line + ': ' + msg + '</div>';
+        }
+    };
+
     if (!localStorage.getItem('lifetime_workout_count')) {
         localStorage.setItem('lifetime_workout_count', '33');
     }
 
     function updateCounterDisplay() {
         const count = parseInt(localStorage.getItem('lifetime_workout_count') || '33', 10);
-        document.getElementById('workoutCounter').innerText = `You have completed \${count} workouts so far!`;
+        document.getElementById('workoutCounter').innerText = 'You have completed ' + count + ' workouts so far!';
     }
 
     const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -476,16 +483,958 @@
         1: {
             theme: "Foundation",
             sA: [
-                { name: (w) => w % 2 === 1 ? "Dumbbell Overhead Press" : "Standing DB Overhead Press", cat: "Free Weights", target: (w) => `3 sets x \${12 - w}`, instructions: "Press dumbbells straight overhead maintaining steady core bracing." },
-                { name: () => "Technogym Chest Press", cat: "Technogym", target: (w) => `3 sets x \${12 - w}`, instructions: "Adjust seat height so handles align with mid-chest; press forward smoothly." },
-                { name: (w) => w > 2 ? "FTS Cable Overhead Press" : "Overhead Triceps Extension", cat: (w) => w > 2 ? "Precor FTS" : "Free Weights", target: () => "3 sets x 12-15", instructions: "Control the weight through a full range of motion without flaring elbows." },
-                { name: (w) => w % 2 === 1 ? "Forearm Plank Hold" : "Russian Twists", cat: "Core", target: (w) => w % 2 === 1 ? `3 sets x \${30 + (w * 10)}s` : "3 sets x 20 total twists", instructions: "Keep ribs tucked and brace core evenly throughout every second or rep." }
+                { name: function(w) { return w % 2 === 1 ? "Dumbbell Overhead Press" : "Standing DB Overhead Press"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (12 - w); }, instructions: "Press dumbbells straight overhead maintaining steady core bracing." },
+                { name: function() { return "Technogym Chest Press"; }, cat: "Technogym", target: function(w) { return "3 sets x " + (12 - w); }, instructions: "Adjust seat height so handles align with mid-chest; press forward smoothly." },
+                { name: function(w) { return w > 2 ? "FTS Cable Overhead Press" : "Overhead Triceps Extension"; }, cat: function(w) { return w > 2 ? "Precor FTS" : "Free Weights"; }, target: function() { return "3 sets x 12-15"; }, instructions: "Control the weight through a full range of motion without flaring elbows." },
+                { name: function(w) { return w % 2 === 1 ? "Forearm Plank Hold" : "Russian Twists"; }, cat: "Core", target: function(w) { return w % 2 === 1 ? "3 sets x " + (30 + (w * 10)) + "s" : "3 sets x 20 total twists"; }, instructions: "Keep ribs tucked and brace core evenly throughout every second or rep." }
             ],
             sB: [
-                { name: (w) => w % 2 === 1 ? "Technogym High Pull Lat" : "Technogym Low Pull Row", cat: "Technogym", target: (w) => `3 sets x \${12 - w}`, instructions: "Keep chest tall and pull handles down/back toward torso." },
-                { name: (w) => w > 2 ? "Single-Arm Dumbbell Row" : "Incline Dumbbell Curl", cat: "Free Weights", target: () => "3 sets x 10-12", instructions: "Squeeze target muscles at peak contraction and lower under control." },
-                { name: () => "Precor FTS Face Pulls", cat: "Precor FTS", target: () => "3 sets x 15", instructions: "Pull rope high toward forehead, flaring hands past ears." },
-                { name: () => "Precor FTS Cable Crunch", cat: "Core", target: () => "3 sets x 12-15", instructions: "Kneel facing pulley and flex abs to bring ribs toward hips." }
+                { name: function(w) { return w % 2 === 1 ? "Technogym High Pull Lat" : "Technogym Low Pull Row"; }, cat: "Technogym", target: function(w) { return "3 sets x " + (12 - w); }, instructions: "Keep chest tall and pull handles down/back toward torso." },
+                { name: function(w) { return w > 2 ? "Single-Arm Dumbbell Row" : "Incline Dumbbell Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Squeeze target muscles at peak contraction and lower under control." },
+                { name: function() { return "Precor FTS Face Pulls"; }, cat: "Precor FTS", target: function() { return "3 sets x 15"; }, instructions: "Pull rope high toward forehead, flaring hands past ears." },
+                { name: function() { return "Precor FTS Cable Crunch"; }, cat: "Core", target: function() { return "3 sets x 12-15"; }, instructions: "Kneel facing pulley and flex abs to bring ribs toward hips." }
             ],
             sC: [
-                { name: () => "Dumbbell Step Squat", cat: "Free Weights", target: (w) => `3 sets x
+                { name: function() { return "Dumbbell Step Squat"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (10 + w) + " / leg"; }, instructions: "Step foot up onto box, drive up into full stand, then squat down controlled." },
+                { name: function(w) { return w % 2 === 0 ? "Precor Leg Press" : "Dumbbell Romanian Deadlift"; }, cat: function(w) { return w % 2 === 0 ? "Precor" : "Free Weights"; }, target: function() { return "3 sets x 10-12"; }, instructions: "Hinge at hips or press through platform driving through heels." },
+                { name: function() { return "Precor Leg Press Calf Raises"; }, cat: "Precor", target: function() { return "3 sets x 15-20"; }, instructions: "Extend ankles on platform edge to elevate heels with a 1-second pause." },
+                { name: function() { return "Precor FTS Woodchoppers"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Rotate torso diagonally across body using core power." }
+            ]
+        },
+        2: {
+            theme: "Hypertrophy",
+            sA: [
+                { name: function() { return "Incline Dumbbell Bench Press"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (13 - w); }, instructions: "Set bench to 30 degrees; press dumbbells up and slightly inward for upper-chest focus." },
+                { name: function() { return "Precor FTS Standing Cable Chest Fly"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Set pulleys at chest height, step into a staggered stance, and bring handles together with soft elbows." },
+                { name: function(w) { return w % 2 === 1 ? "Dumbbell Lateral Raises" : "Precor FTS Cable Lateral Raise"; }, cat: function(w) { return w % 2 === 1 ? "Free Weights" : "Precor FTS"; }, target: function() { return "3 sets x 12-15"; }, instructions: "Raise arms out to shoulder height leading with elbows; avoid shrugging traps." },
+                { name: function() { return "Precor FTS Rope Triceps Pushdown"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Pin elbows at your sides and spread the rope ends apart at full extension." }
+            ],
+            sB: [
+                { name: function() { return "Technogym Wide-Grip Lat Pulldown"; }, cat: "Technogym", target: function(w) { return "3 sets x " + (13 - w); }, instructions: "Drive elbows down toward your back pockets and pause briefly at collarbone level." },
+                { name: function() { return "Chest-Supported Dumbbell Row"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Lie face-down on an incline bench to eliminate momentum and row dumbbells to hips." },
+                { name: function(w) { return w % 2 === 1 ? "Precor FTS Straight-Arm Lat Pulldown" : "Rear Delt Dumbbell Fly"; }, cat: function(w) { return w % 2 === 1 ? "Precor FTS" : "Free Weights"; }, target: function() { return "3 sets x 12-15"; }, instructions: "Keep a slight elbow bend and isolate the lats or posterior delts cleanly." },
+                { name: function() { return "Precor FTS Cable Hammer Curl"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Use the rope attachment with palms facing inward; curl smoothly without swinging." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Bulgarian Split Squat"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (8 + w) + " / leg"; }, instructions: "Elevate rear foot on bench; drop straight down until front thigh is parallel to floor." },
+                { name: function() { return "Technogym Leg Extension"; }, cat: "Technogym", target: function() { return "3 sets x 12-15"; }, instructions: "Align knee pivot with machine axis; squeeze quads hard for 1 second at the top." },
+                { name: function() { return "Technogym Seated Leg Curl"; }, cat: "Technogym", target: function() { return "3 sets x 12-15"; }, instructions: "Lock thigh pad snugly and curl heels under the seat with a slow return." },
+                { name: function() { return "Hanging Knee Raises or Captain Chair"; }, cat: "Core", target: function() { return "3 sets x 12-15"; }, instructions: "Curl pelvis upward toward ribs rather than simply swinging legs." }
+            ]
+        },
+        3: {
+            theme: "Cable Athleticism",
+            sA: [
+                { name: function() { return "Precor FTS Single-Arm Cable Press"; }, cat: "Precor FTS", target: function(w) { return "3 sets x " + (12 - w) + " / side"; }, instructions: "Split stance; press one handle forward while resisting torso rotation." },
+                { name: function() { return "Arnold Dumbbell Press"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Start with palms facing you at chin height, rotate smoothly to palms-forward overhead." },
+                { name: function() { return "Precor FTS Low-to-High Cable Fly"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Set pulleys low and scoop hands upward toward upper-chest midline." },
+                { name: function() { return "Precor FTS Pallof Press with Rotation"; }, cat: "Core", target: function() { return "3 sets x 10 / side"; }, instructions: "Press handle out to chest center, rotate away from pulley stack, and return under control." }
+            ],
+            sB: [
+                { name: function() { return "Precor FTS Half-Kneeling Single-Arm Pulldown"; }, cat: "Precor FTS", target: function(w) { return "3 sets x " + (12 - w) + " / side"; }, instructions: "Kneel on one knee; pull high pulley down to shoulder while keeping torso upright." },
+                { name: function() { return "Precor FTS Standing Split-Stance Cable Row"; }, cat: "Precor FTS", target: function() { return "3 sets x 12 / side"; }, instructions: "Row handle to lower ribs while driving opposite shoulder slightly forward." },
+                { name: function() { return "Precor FTS High-Pulley Rear Delt Pull"; }, cat: "Precor FTS", target: function() { return "3 sets x 15"; }, instructions: "Cross cables in front of face and pull apart horizontally to target rear shoulders." },
+                { name: function() { return "Dumbbell Zottman Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Curl up palms-up, rotate to palms-down at the top, and lower for 3 seconds." }
+            ],
+            sC: [
+                { name: function() { return "Precor FTS Cable Pull-Through"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Straddle low pulley rope; hinge hips back and snap glutes forward to stand tall." },
+                { name: function() { return "Dumbbell Goblet Lateral Lunge"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (8 + w) + " / side"; }, instructions: "Step wide to the side, sit hips back over stepping heel, and push back to center." },
+                { name: function() { return "Precor Single-Leg Press"; }, cat: "Precor", target: function() { return "3 sets x 10-12 / leg"; }, instructions: "Place one foot centered on sled; control depth without letting lower back lift." },
+                { name: function() { return "Precor FTS Low-to-High Woodchopper"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Pivot back foot and drive cable diagonally from hip to opposite shoulder." }
+            ]
+        },
+        4: {
+            theme: "Metabolic Burn",
+            sA: [
+                { name: function() { return "Dumbbell Thruster (Squat to Press)"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (10 + w); }, instructions: "Hold dumbbells at shoulders, squat to parallel, and drive overhead in one fluid motion." },
+                { name: function() { return "Technogym Chest Press (Short Rest)"; }, cat: "Technogym", target: function() { return "3 sets x 12-15"; }, instructions: "Keep rest intervals to 45 seconds; maintain crisp tempo on every rep." },
+                { name: function() { return "Push-Ups (Hands Elevated or Floor)"; }, cat: "Bodyweight", target: function() { return "3 sets x Max-2 reps"; }, instructions: "Keep body in a rigid plank; lower chest to an inch off the floor/bench." },
+                { name: function() { return "Mountain Climbers (Slow & Controlled)"; }, cat: "Core", target: function() { return "3 sets x 30-40s"; }, instructions: "Drive knees toward chest without letting hips bounce up and down." }
+            ],
+            sB: [
+                { name: function() { return "Renegade Dumbbell Row"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (8 + w) + " / side"; }, instructions: "Set feet wide in a high plank on dumbbells; row one weight at a time without hip sway." },
+                { name: function() { return "Technogym High Pull Lat (Drop-Pace)"; }, cat: "Technogym", target: function() { return "3 sets x 12-15"; }, instructions: "Pull explosively for 1 second, pause at bottom, and return for 2 seconds." },
+                { name: function() { return "Precor FTS Face Pull + External Rotation"; }, cat: "Precor FTS", target: function() { return "3 sets x 15"; }, instructions: "Pull rope to forehead, then rotate knuckles back so forearms are vertical." },
+                { name: function() { return "Dumbbell Farmer Carry"; }, cat: "Free Weights", target: function() { return "3 sets x 45s walk"; }, instructions: "Hold heavy dumbbells at sides, pack shoulders down, and walk briskly with tall posture." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Alternating Reverse Lunge"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (10 + w) + " / leg"; }, instructions: "Step backward softly, tap rear knee lightly, and drive through front heel." },
+                { name: function() { return "Precor Leg Press (High-Rep Burn)"; }, cat: "Precor", target: function() { return "3 sets x 15-20"; }, instructions: "Keep continuous tension without locking knees completely at the top." },
+                { name: function() { return "Dumbbell Sumo Squat"; }, cat: "Free Weights", target: function() { return "3 sets x 12-15"; }, instructions: "Take a wide stance with toes angled out 30 degrees; hold one heavy dumbbell vertically." },
+                { name: function() { return "Bicycle Crunches (2-Sec Pause)"; }, cat: "Core", target: function() { return "3 sets x 20 total"; }, instructions: "Bring opposite shoulder to knee and hold each contraction for a full 2 count." }
+            ]
+        },
+        5: {
+            theme: "Power & Strength",
+            sA: [
+                { name: function() { return "Seated Dumbbell Shoulder Press"; }, cat: "Free Weights", target: function(w) { return "4 sets x " + (9 - Math.floor(w / 2)); }, instructions: "Use an upright bench for back support; drive heavier dumbbells smoothly overhead." },
+                { name: function() { return "Technogym Chest Press (Heavy)"; }, cat: "Technogym", target: function(w) { return "4 sets x " + (9 - Math.floor(w / 2)); }, instructions: "Load heavier pin setting; brace upper back into pad and press explosively." },
+                { name: function() { return "Close-Grip Dumbbell Floor/Bench Press"; }, cat: "Free Weights", target: function() { return "3 sets x 8-10"; }, instructions: "Keep dumbbells pressed together with elbows tucked to overload triceps and inner chest." },
+                { name: function() { return "Weighted Plank or Ab Wheel Rollout"; }, cat: "Core", target: function() { return "3 sets x 35-45s / 10 reps"; }, instructions: "Brace glutes and abs maximally to prevent any lower-back arch." }
+            ],
+            sB: [
+                { name: function() { return "Technogym Low Pull Row (Heavy)"; }, cat: "Technogym", target: function(w) { return "4 sets x " + (9 - Math.floor(w / 2)); }, instructions: "Brace chest against pad and drive elbows straight back with a 1-second hold." },
+                { name: function() { return "Single-Arm Dumbbell Row (Heavy)"; }, cat: "Free Weights", target: function() { return "4 sets x 8-10 / side"; }, instructions: "Support hand on bench; pull dumbbell toward hip pocket without twisting torso." },
+                { name: function() { return "Precor FTS Dual-Rope Face Pull"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Keep upper arms parallel to floor and squeeze shoulder blades together." },
+                { name: function() { return "Alternating Standing Dumbbell Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 8-10 / arm"; }, instructions: "Keep elbows pinned at sides; supinate wrist as you curl up." }
+            ],
+            sC: [
+                { name: function() { return "Precor Leg Press (Heavy Strength)"; }, cat: "Precor", target: function(w) { return "4 sets x " + (9 - Math.floor(w / 2)); }, instructions: "Place feet shoulder-width; lower sled deeply under control and drive forcefully." },
+                { name: function() { return "Dumbbell Romanian Deadlift (Heavy)"; }, cat: "Free Weights", target: function() { return "4 sets x 8-10"; }, instructions: "Keep dumbbells close to shins; push hips back until deep hamstring tension." },
+                { name: function() { return "Dumbbell Weighted Step-Up"; }, cat: "Free Weights", target: function() { return "3 sets x 8-10 / leg"; }, instructions: "Step onto a sturdy box and stand tall using only the top leg—avoid pushing off back toes." },
+                { name: function() { return "Precor FTS Heavy Cable Crunch"; }, cat: "Core", target: function() { return "3 sets x 10-12"; }, instructions: "Keep hips stationary and crunch sternum down toward pelvis." }
+            ]
+        },
+        6: {
+            theme: "Summer Shred",
+            sA: [
+                { name: function() { return "Incline Dumbbell Press + Fly Combo"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Perform 1 incline press followed immediately by 1 incline fly per rep." },
+                { name: function() { return "Precor FTS Standing Overhead Cable Press"; }, cat: "Precor FTS", target: function(w) { return "3 sets x " + (13 - w); }, instructions: "Face away from pulley stack in split stance; press handles up and forward." },
+                { name: function() { return "Dumbbell Lateral-to-Front Raise"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Raise dumbbells to the side, bring them together in front, and lower slowly." },
+                { name: function() { return "Precor FTS Overhead Cable Triceps Extension"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Step forward with rope overhead; extend elbows cleanly without flaring." }
+            ],
+            sB: [
+                { name: function() { return "Technogym High Pull Lat (Reverse-Grip)"; }, cat: "Technogym", target: function(w) { return "3 sets x " + (13 - w); }, instructions: "Use an underhand grip to target lower lats and biceps; pull elbows to ribs." },
+                { name: function() { return "Precor FTS Seated Cable Row"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Sit tall on bench/floor facing low pulleys; draw handles to navel." },
+                { name: function() { return "Dumbbell Rear Delt Row (Elbows Wide)"; }, cat: "Free Weights", target: function() { return "3 sets x 12-15"; }, instructions: "Hinge forward 45 degrees and pull dumbbells out wide to hit upper back." },
+                { name: function() { return "Incline Bench Dumbbell Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Let arms hang straight down behind torso on a 45-degree bench for full biceps stretch." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Walking Lunge"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (10 + w) + " / leg"; }, instructions: "Take controlled medium strides keeping torso upright and front knee tracking over toes." },
+                { name: function() { return "Precor Leg Press (Narrow Stance)"; }, cat: "Precor", target: function() { return "3 sets x 12-15"; }, instructions: "Place feet hip-width and slightly lower on platform to emphasize outer quads." },
+                { name: function() { return "Technogym Seated Leg Curl"; }, cat: "Technogym", target: function() { return "3 sets x 12-15"; }, instructions: "Control the eccentric return for 3 full seconds on every rep." },
+                { name: function() { return "Precor Leg Press Calf Raises"; }, cat: "Precor", target: function() { return "3 sets x 15-20"; }, instructions: "Full stretch at bottom, hard squeeze at top." }
+            ]
+        },
+        7: {
+            theme: "Heavy Compounds",
+            sA: [
+                { name: function() { return "Flat Dumbbell Bench Press"; }, cat: "Free Weights", target: function(w) { return "4 sets x " + (10 - Math.floor(w / 2)); }, instructions: "Plant feet firmly, retract shoulder blades, and press heavy dumbbells over mid-chest." },
+                { name: function() { return "Technogym Shoulder Press"; }, cat: "Technogym", target: function(w) { return "4 sets x " + (10 - Math.floor(w / 2)); }, instructions: "Align handles with ear level; press smoothly without locking elbows harshly." },
+                { name: function() { return "Precor FTS Cable Chest Press"; }, cat: "Precor FTS", target: function() { return "3 sets x 10-12"; }, instructions: "Set pulleys at chest height; converge hands at full extension." },
+                { name: function() { return "Dumbbell Skullcrushers"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Lie on flat bench, lower dumbbells beside temples, and extend elbows cleanly." }
+            ],
+            sB: [
+                { name: function() { return "Technogym Wide-Grip Lat Pulldown"; }, cat: "Technogym", target: function(w) { return "4 sets x " + (10 - Math.floor(w / 2)); }, instructions: "Lean back 10 degrees and pull bar to upper chest with full scapular depression." },
+                { name: function() { return "Technogym Low Pull Row"; }, cat: "Technogym", target: function(w) { return "4 sets x " + (10 - Math.floor(w / 2)); }, instructions: "Keep torso steady and pull handles past ribs." },
+                { name: function() { return "Dumbbell Pullover"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Lie across or along flat bench; lower single dumbbell behind head with soft elbows." },
+                { name: function() { return "Precor FTS Straight-Bar Cable Curl"; }, cat: "Precor FTS", target: function() { return "3 sets x 10-12"; }, instructions: "Keep wrists neutral and elbows tucked; lower bar fully between reps." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Goblet Squat (Heels Elevated)"; }, cat: "Free Weights", target: function(w) { return "4 sets x " + (10 - Math.floor(w / 2)); }, instructions: "Elevate heels slightly on small plates; sink deep with an upright torso." },
+                { name: function() { return "Precor Leg Press (High & Wide)"; }, cat: "Precor", target: function() { return "4 sets x 10-12"; }, instructions: "Place feet high and wide on sled to target glutes and hamstrings." },
+                { name: function() { return "Dumbbell Stiff-Legged Deadlift"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Keep knees softly unlocked and hinge purely at the hips." },
+                { name: function() { return "Dumbbell Suitcase Carry"; }, cat: "Free Weights", target: function() { return "3 sets x 40s / side"; }, instructions: "Carry one heavy dumbbell on one side only; keep shoulders dead level." }
+            ]
+        },
+        8: {
+            theme: "Time-Under-Tension",
+            sA: [
+                { name: function() { return "Technogym Chest Press (3-1-1 Tempo)"; }, cat: "Technogym", target: function() { return "3 sets x 10-12"; }, instructions: "Lower for 3 full seconds, pause 1 second at chest, press up in 1 second." },
+                { name: function() { return "Dumbbell Overhead Press (Slow Eccentric)"; }, cat: "Free Weights", target: function() { return "3 sets x 10"; }, instructions: "Press up smoothly, then take 3 full seconds to lower dumbbells back to shoulders." },
+                { name: function() { return "Precor FTS Paused Cable Fly"; }, cat: "Precor FTS", target: function() { return "3 sets x 12"; }, instructions: "Hold handles together at peak contraction for 2 full seconds every rep." },
+                { name: function() { return "Deadbugs (5-Sec Reach)"; }, cat: "Core", target: function() { return "3 sets x 10 / side"; }, instructions: "Press lower back flat into floor and extend opposite arm/leg slowly." }
+            ],
+            sB: [
+                { name: function() { return "Technogym High Pull Lat (2-Sec Hold)"; }, cat: "Technogym", target: function() { return "3 sets x 10-12"; }, instructions: "Pull handles down and hold the squeeze for 2 full seconds before returning." },
+                { name: function() { return "Chest-Supported Dumbbell Row (3s Lower)"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Row to hips, pause 1 second, and lower dumbbells over 3 full seconds." },
+                { name: function() { return "Precor FTS Face Pull (Paused)"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Hold the peak external rotation for 2 seconds on every repetition." },
+                { name: function() { return "Dumbbell Concentration Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12 / arm"; }, instructions: "Brace elbow against inner thigh; curl and lower with zero momentum." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Step Squat (3-Sec Descent)"; }, cat: "Free Weights", target: function() { return "3 sets x 10 / leg"; }, instructions: "Lower down off the box over 3 full seconds without dropping onto rear foot." },
+                { name: function() { return "Technogym Leg Extension (2s Peak Hold)"; }, cat: "Technogym", target: function() { return "3 sets x 12"; }, instructions: "Hold knees straight at the top for 2 seconds before lowering slowly." },
+                { name: function() { return "Technogym Seated Leg Curl (3s Return)"; }, cat: "Technogym", target: function() { return "3 sets x 12"; }, instructions: "Curl quickly, then resist the weight stack on the way up for 3 seconds." },
+                { name: function() { return "Side Plank with Hip Dip"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Lower bottom hip smoothly toward floor and press back into straight alignment." }
+            ]
+        },
+        9: {
+            theme: "Posture & Balance",
+            sA: [
+                { name: function() { return "Half-Kneeling Single-Arm DB Press"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12 / side"; }, instructions: "Kneel with glute squeezed on down-knee side; press dumbbell overhead without leaning." },
+                { name: function() { return "Precor FTS Alternating Cable Chest Press"; }, cat: "Precor FTS", target: function() { return "3 sets x 10 / side"; }, instructions: "Hold both handles extended; press one arm at a time while stabilizing core." },
+                { name: function() { return "Incline Bench Y-T-W Raises"; }, cat: "Free Weights", target: function() { return "3 sets x 8 each"; }, instructions: "Use very light dumbbells; raise arms into Y, T, and W shapes to strengthen scapular stabilizers." },
+                { name: function() { return "Precor FTS Anti-Rotation Pallof Press"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Stand perpendicular to cable; press straight out from sternum and hold 2 seconds." }
+            ],
+            sB: [
+                { name: function() { return "Single-Leg Cable Row (Precor FTS)"; }, cat: "Precor FTS", target: function() { return "3 sets x 10-12 / side"; }, instructions: "Balance on opposite foot while rowing handle to ribs; focus on hip and ankle stability." },
+                { name: function() { return "Technogym Low Pull Row (Scapular Focus)"; }, cat: "Technogym", target: function() { return "3 sets x 12"; }, instructions: "Initiate every pull by drawing shoulder blades down and back before bending elbows." },
+                { name: function() { return "Precor FTS Face Pull to Overhead Press"; }, cat: "Precor FTS", target: function() { return "3 sets x 12"; }, instructions: "Pull rope to forehead, rotate externally, then press hands overhead." },
+                { name: function() { return "Bird-Dog Holds (5-Sec Extension)"; }, cat: "Core", target: function() { return "3 sets x 8 / side"; }, instructions: "Extend opposite arm and leg parallel to floor without shifting hips." }
+            ],
+            sC: [
+                { name: function() { return "Single-Leg Dumbbell Romanian Deadlift"; }, cat: "Free Weights", target: function() { return "3 sets x 10 / leg"; }, instructions: "Hinge on one leg keeping hips square to the floor; touch mid-shin and return." },
+                { name: function() { return "Dumbbell Split Squat (Isometric Bottom)"; }, cat: "Free Weights", target: function() { return "3 sets x 10 / leg"; }, instructions: "Pause 1 inch above floor at the bottom of every rep before driving up." },
+                { name: function() { return "Precor Single-Leg Calf Raise"; }, cat: "Precor", target: function() { return "3 sets x 12-15 / leg"; }, instructions: "Use leg press sled one foot at a time to balance left/right calf strength." },
+                { name: function() { return "Precor FTS Half-Kneeling Woodchopper"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Kneel with inside knee down; chop diagonally while keeping lower body locked." }
+            ]
+        },
+        10: {
+            theme: "Endurance",
+            sA: [
+                { name: function() { return "Technogym Chest Press (15-20 Reps)"; }, cat: "Technogym", target: function() { return "3 sets x 15-20"; }, instructions: "Use moderate load with steady breathing; keep resting time under 45 seconds." },
+                { name: function() { return "Seated Dumbbell Arnold Press"; }, cat: "Free Weights", target: function() { return "3 sets x 15"; }, instructions: "Continuous smooth rhythm through full shoulder rotation." },
+                { name: function() { return "Precor FTS Cable Crossover"; }, cat: "Precor FTS", target: function() { return "3 sets x 15-20"; }, instructions: "Cross wrists slightly at the bottom to maximize chest fiber recruitment." },
+                { name: function() { return "Forearm Plank to Push-Up Plank"; }, cat: "Core", target: function() { return "3 sets x 12 transitions"; }, instructions: "Alternate leading arm each rep while keeping hips level." }
+            ],
+            sB: [
+                { name: function() { return "Technogym High Pull Lat (High Rep)"; }, cat: "Technogym", target: function() { return "3 sets x 15-20"; }, instructions: "Maintain upright posture and smooth cadence across all 15-20 reps." },
+                { name: function() { return "Precor FTS Standing Dual Cable Row"; }, cat: "Precor FTS", target: function() { return "3 sets x 15-20"; }, instructions: "Squat slightly into athletic stance and row both handles simultaneously." },
+                { name: function() { return "Dumbbell Bent-Over Reverse Fly"; }, cat: "Free Weights", target: function() { return "3 sets x 15-20"; }, instructions: "Keep neck neutral and sweep dumbbells out to sides without swinging torso." },
+                { name: function() { return "Alternating Dumbbell Hammer Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 15 / arm"; }, instructions: "Keep steady rhythm and avoid leaning back as fatigue builds." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Step Squat (Endurance)"; }, cat: "Free Weights", target: function() { return "3 sets x 15 / leg"; }, instructions: "Lighter dumbbells, continuous cadence—complete all 15 reps on one leg before switching." },
+                { name: function() { return "Precor Leg Press (20-Rep Protocol)"; }, cat: "Precor", target: function() { return "3 sets x 20"; }, instructions: "Take 2 deep breaths at the top of reps 15-20 without racking the sled." },
+                { name: function() { return "Dumbbell Glute Bridge (Bench or Floor)"; }, cat: "Free Weights", target: function() { return "3 sets x 15-20"; }, instructions: "Rest dumbbell across hip crease; drive through heels and squeeze glutes at top." },
+                { name: function() { return "Russian Twists (Weighted)"; }, cat: "Core", target: function() { return "3 sets x 30 total twists"; }, instructions: "Rotate ribcage fully side to side while keeping heels hovering or planted." }
+            ]
+        },
+        11: {
+            theme: "Volume Peak",
+            sA: [
+                { name: function() { return "Dumbbell Overhead Press"; }, cat: "Free Weights", target: function(w) { return "4 sets x " + (12 - w); }, instructions: "4 working sets; keep core braced and avoid arching lower back on late reps." },
+                { name: function() { return "Incline Dumbbell Bench Press"; }, cat: "Free Weights", target: function() { return "4 sets x 10-12"; }, instructions: "Lower dumbbells to upper-chest stretch and drive straight up." },
+                { name: function() { return "Precor FTS Standing Cable Fly"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Focus on squeezing pecs together at the midline." },
+                { name: function() { return "Precor FTS Rope Triceps Pushdown"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Keep upper arms locked to ribs and extend fully." }
+            ],
+            sB: [
+                { name: function() { return "Technogym Wide-Grip Lat Pulldown"; }, cat: "Technogym", target: function(w) { return "4 sets x " + (12 - w); }, instructions: "4 working sets; control the bar all the way back to full overhead stretch." },
+                { name: function() { return "Single-Arm Dumbbell Row"; }, cat: "Free Weights", target: function() { return "4 sets x 10-12 / side"; }, instructions: "Pull elbow past torso and pause at the top of every rep." },
+                { name: function() { return "Precor FTS Face Pulls"; }, cat: "Precor FTS", target: function() { return "3 sets x 15"; }, instructions: "Drive thumbs backward at the end of each pull." },
+                { name: function() { return "Incline Dumbbell Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Keep elbows pointing straight at the floor throughout the curl." }
+            ],
+            sC: [
+                { name: function() { return "Precor Leg Press"; }, cat: "Precor", target: function(w) { return "4 sets x " + (12 - w); }, instructions: "4 working sets; keep knees aligned with second and third toes." },
+                { name: function() { return "Dumbbell Romanian Deadlift"; }, cat: "Free Weights", target: function() { return "4 sets x 10-12"; }, instructions: "Maintain flat back and feel the stretch deep in the hamstrings." },
+                { name: function() { return "Dumbbell Bulgarian Split Squat"; }, cat: "Free Weights", target: function() { return "3 sets x 10 / leg"; }, instructions: "Keep torso angled slightly forward for glute emphasis or upright for quads." },
+                { name: function() { return "Precor FTS Cable Crunch"; }, cat: "Core", target: function() { return "3 sets x 15"; }, instructions: "Exhale forcefully at the bottom of every crunch." }
+            ]
+        },
+        12: {
+            theme: "Year-End Finish",
+            sA: [
+                { name: function() { return "Technogym Chest Press"; }, cat: "Technogym", target: function(w) { return "3 sets x " + (12 - w); }, instructions: "Finish the year strong with crisp, controlled pressing mechanics." },
+                { name: function() { return "Standing Dumbbell Overhead Press"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (12 - w); }, instructions: "Squeeze glutes and abs to create a solid base for overhead pressing." },
+                { name: function() { return "Precor FTS Low-to-High Cable Fly"; }, cat: "Precor FTS", target: function() { return "3 sets x 12-15"; }, instructions: "Smooth arc from hip level up to collarbone height." },
+                { name: function() { return "Precor FTS Pallof Press"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Resist rotation and keep shoulders square." }
+            ],
+            sB: [
+                { name: function() { return "Technogym Low Pull Row"; }, cat: "Technogym", target: function(w) { return "3 sets x " + (12 - w); }, instructions: "Drive elbows back and hold peak contraction for a 1-second count." },
+                { name: function() { return "Technogym High Pull Lat"; }, cat: "Technogym", target: function() { return "3 sets x 10-12"; }, instructions: "Pull smoothly to upper chest without swinging torso." },
+                { name: function() { return "Precor FTS Face Pulls"; }, cat: "Precor FTS", target: function() { return "3 sets x 15"; }, instructions: "Keep rear delts and upper back engaged throughout." },
+                { name: function() { return "Dumbbell Zottman Curl"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Supinated curl up, pronated eccentric down." }
+            ],
+            sC: [
+                { name: function() { return "Dumbbell Step Squat"; }, cat: "Free Weights", target: function(w) { return "3 sets x " + (10 + w) + " / leg"; }, instructions: "Controlled step-up and descent with full hip extension at the top." },
+                { name: function() { return "Dumbbell Romanian Deadlift"; }, cat: "Free Weights", target: function() { return "3 sets x 10-12"; }, instructions: "Hinge cleanly at hips and drive forward through glutes." },
+                { name: function() { return "Precor Leg Press Calf Raises"; }, cat: "Precor", target: function() { return "3 sets x 15-20"; }, instructions: "Full ankle range of motion with a brief pause at top and bottom." },
+                { name: function() { return "Precor FTS Woodchoppers"; }, cat: "Core", target: function() { return "3 sets x 12 / side"; }, instructions: "Explosive diagonal rotation with a controlled return." }
+            ]
+        }
+    };
+
+    function createSessionData(mNum, wNum, sType) {
+        const mLabel = monthNames[mNum - 1];
+        const prefix = 'm' + mNum + 'w' + wNum + sType.toLowerCase();
+        const altPrefix = 'w' + wNum + sType.toLowerCase();
+        const sessionName = sType === 'sA' ? 'Push' : sType === 'sB' ? 'Pull' : 'Legs';
+        const monthPlan = monthlyThemes[mNum];
+
+        if (wNum === 5) {
+            if (sType === 'sA') {
+                return {
+                    sessionTag: mLabel + ' - Week 5 - Deload Upper Mobility',
+                    title: mLabel + ' (' + monthPlan.theme + ') - Deload Week: Upper Mobility',
+                    warmups: [
+                        "15 mins treadmill walk (3-5% incline) or stationary bike",
+                        "Scapular circles & shoulder dislocations (10 reps)",
+                        "Cat-Cow & thoracic rotations (10 reps)"
+                    ],
+                    cooldowns: [
+                        "Scapular wall slides (10 reps)",
+                        "Doorway chest & shoulder stretch (45s per side)",
+                        "Thoracic spine foam rolling (2 mins)"
+                    ],
+                    exercises: [
+                        { id: prefix + '1', legacyId: altPrefix + '1', name: "Precor FTS Face Pull to External Rotation", cat: "Precor FTS", target: "3 sets x 12-15 (Light)", instructions: "Focus purely on scapular control and posterior shoulder engagement." },
+                        { id: prefix + '2', legacyId: altPrefix + '2', name: "Technogym Chest Press / Incline Fly", cat: "Technogym", target: "3 sets x 12-15 (Light)", instructions: "Use ~40-50% 1RM with a controlled 3-second eccentric lower." },
+                        { id: prefix + '3', legacyId: altPrefix + '3', name: "Light Dumbbell Overhead Press / Y-T-W", cat: "Free Weights", target: "3 sets x 12-15", instructions: "Smooth motion to prime shoulder stability without pushing near fatigue." },
+                        { id: prefix + '4', legacyId: altPrefix + '4', name: "Precor FTS Pallof Press", cat: "Core", target: "3 sets x 10 holds / side", instructions: "Press cable handle straight out and hold for 2s to engage anti-rotational core." }
+                    ]
+                };
+            } else if (sType === 'sB') {
+                return {
+                    sessionTag: mLabel + ' - Week 5 - Deload Lower Mobility',
+                    title: mLabel + ' (' + monthPlan.theme + ') - Deload Week: Lower Mobility',
+                    warmups: [
+                        "15 mins rowing machine or elliptical (moderate pace)",
+                        "Leg swings (forward & lateral, 12 reps)",
+                        "Hip openers & Cossack shifts (10 reps)"
+                    ],
+                    cooldowns: [
+                        "Seated figure-4 glute stretch (45s per side)",
+                        "Kneeling hip flexor & quad stretch (45s per side)",
+                        "Calf wall stretch (30s per side)"
+                    ],
+                    exercises: [
+                        { id: prefix + '1', legacyId: altPrefix + '1', name: "Bodyweight or Goblet Step-Ups", cat: "Free Weights", target: "3 sets x 12 / leg", instructions: "Low box/bench height; drive through front foot focusing on ankle and knee alignment." },
+                        { id: prefix + '2', legacyId: altPrefix + '2', name: "Dumbbell Romanian Deadlift (Stretch Focus)", cat: "Free Weights", target: "3 sets x 12-15 (Light)", instructions: "Very light load, emphasizing deep hip hinge and hamstrings stretch." },
+                        { id: prefix + '3', legacyId: altPrefix + '3', name: "Technogym Leg Extension / Seated Curl", cat: "Technogym", target: "3 sets x 12-15", instructions: "Light weight; pause for 1 full second at peak extension/flexion." },
+                        { id: prefix + '4', legacyId: altPrefix + '4', name: "Side Plank Holds or Bird-Dogs", cat: "Core", target: "3 sets x 30-45s / side", instructions: "Keep torso square and glutes fully engaged throughout." }
+                    ]
+                };
+            } else {
+                return {
+                    sessionTag: mLabel + ' - Week 5 - Deload Flush & Core',
+                    title: mLabel + ' (' + monthPlan.theme + ') - Deload Week: Aerobic Flush',
+                    warmups: [
+                        "10 mins steady-state cycle or treadmill walk",
+                        "World Greatest Stretch (5 reps per side)",
+                        "Arm & leg dynamic swings (10 reps)"
+                    ],
+                    cooldowns: [
+                        "Child pose with arm walkouts (60s hold)",
+                        "Cobra to Downward Dog transition (5 fluid reps)",
+                        "Deep diaphragm breathing hold (2 mins)"
+                    ],
+                    exercises: [
+                        { id: prefix + '1', legacyId: altPrefix + '1', name: "Moderate Aerobic Flush (Bike/Treadmill)", cat: "Cardio", target: "15-20 mins Zone 2", instructions: "Steady-state moderate effort where you can maintain a conversation easily." },
+                        { id: prefix + '2', legacyId: altPrefix + '2', name: "Precor FTS Cable Woodchoppers", cat: "Precor FTS", target: "3 sets x 12 / side (Light)", instructions: "Fluid rotation across body emphasizing core control." },
+                        { id: prefix + '3', legacyId: altPrefix + '3', name: "Dumbbell Farmer / Suitcase Carry", cat: "Free Weights", target: "3 sets x 40s carry", instructions: "Maintain upright posture with shoulders drawn down and back." },
+                        { id: prefix + '4', legacyId: altPrefix + '4', name: "Deadbugs or Hanging Leg/Knee Raises", cat: "Core", target: "3 sets x 12 controlled reps", instructions: "Focus on lower abdominal activation and keeping lower back flat." }
+                    ]
+                };
+            }
+        }
+
+        const warmupsMap = {
+            sA: [
+                "20 mins stationary bike, treadmill, or elliptical",
+                "Arm circles & Controlled Articular Rotations (15 reps)",
+                "Scapular push-ups & wall slides (12 reps)",
+                "Dynamic chest huggers & band openers (10 reps)"
+            ],
+            sB: [
+                "20 mins stationary bike, treadmill, or elliptical",
+                "Cat-Cow & Thoracic Spine Rotations (10 reps)",
+                "Scapular pull-ups / Lat shrugs (12 reps)",
+                "Banded pull-aparts for rear delts (15 reps)"
+            ],
+            sC: [
+                "20 mins stationary bike, treadmill, or elliptical",
+                "Leg swings (forward & lateral, 12 per leg)",
+                "Bodyweight squats & Cossack shifts (10 total)",
+                "Ankle mobility drives & hip circles (10 per side)"
+            ]
+        };
+
+        const cooldownsMap = {
+            sA: [
+                "Doorway / Wall Chest & Anterior Deltoid Stretch (30s per side)",
+                "Overhead Triceps & Lat Stretch (30s per side)",
+                "Child Pose with Arm Walkouts (45s hold)"
+            ],
+            sB: [
+                "Standing Overhead Lat & Side Stretch (30s per side)",
+                "Seated Biceps & Wrist Flexor Stretch (30s per side)",
+                "Cross-Body Rear Delt Stretch (30s per side)"
+            ],
+            sC: [
+                "Kneeling Hip Flexor & Quad Stretch (30s per side)",
+                "Standing or Seated Hamstring Reach (30s per side)",
+                "Seated Figure-4 Glute Stretch (30s per side)"
+            ]
+        };
+
+        const exTemplates = monthPlan[sType];
+        const exercises = exTemplates.map(function(tpl, idx) {
+            return {
+                id: prefix + (idx + 1),
+                legacyId: altPrefix + (idx + 1),
+                name: tpl.name(wNum),
+                cat: typeof tpl.cat === 'function' ? tpl.cat(wNum) : tpl.cat,
+                target: tpl.target(wNum),
+                instructions: tpl.instructions
+            };
+        });
+
+        return {
+            sessionTag: mLabel + ' - Week ' + wNum + ' - Session ' + sType.charAt(1) + ' (' + sessionName + ')',
+            title: mLabel + ': ' + monthPlan.theme + ' — Week ' + wNum + ' (' + sessionName + ')',
+            warmups: warmupsMap[sType],
+            cooldowns: cooldownsMap[sType],
+            exercises: exercises
+        };
+    }
+
+    const programData = {};
+    const exerciseMetaMap = {};
+
+    for (let m = 1; m <= 12; m++) {
+        programData['m' + m] = {};
+        for (let w = 1; w <= 5; w++) {
+            programData['m' + m]['w' + w] = {
+                sA: createSessionData(m, w, 'sA'),
+                sB: createSessionData(m, w, 'sB'),
+                sC: createSessionData(m, w, 'sC')
+            };
+            ['sA', 'sB', 'sC'].forEach(function(sKey) {
+                const sess = programData['m' + m]['w' + w][sKey];
+                sess.exercises.forEach(function(ex) {
+                    exerciseMetaMap[ex.id] = { name: ex.name, sessionTag: sess.sessionTag };
+                    if (ex.legacyId) {
+                        exerciseMetaMap[ex.legacyId] = { name: ex.name, sessionTag: sess.sessionTag };
+                    }
+                });
+            });
+        }
+    }
+
+    function autoSelectCurrentMonth() {
+        const currentMonthIndex = new Date().getMonth() + 1;
+        document.getElementById('monthSelect').value = 'm' + currentMonthIndex;
+    }
+
+    function openDemoFromBtn(btn) {
+        const exName = btn.getAttribute('data-exname') || '';
+        const searchQuery = encodeURIComponent(exName + " exercise demonstration form");
+        window.open('https://www.youtube.com/results?search_query=' + searchQuery, '_blank');
+    }
+
+    function getExerciseLogs(exId, legacyId) {
+        let logs = [];
+        const raw = localStorage.getItem('log_history_' + exId);
+        if (raw) {
+            try { logs = JSON.parse(raw); } catch(e) {}
+        }
+        if (logs.length === 0 && legacyId) {
+            const legacyRaw = localStorage.getItem('log_history_' + legacyId);
+            if (legacyRaw) {
+                try { logs = JSON.parse(legacyRaw); } catch(e) {}
+            }
+        }
+        return logs;
+    }
+
+    function findLatestLogForExercise(exName) {
+        let latestEntry = null;
+        let highestId = -1;
+
+        const normalize = function(str) { return str.toLowerCase().replace(/[^a-z0-9]/g, ''); };
+        const targetClean = normalize(exName);
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('log_history_')) {
+                const exId = key.replace('log_history_', '');
+                let loggedExName = exerciseMetaMap[exId] ? exerciseMetaMap[exId].name : '';
+                
+                const logs = getExerciseLogs(exId, null);
+                logs.forEach(function(entry) {
+                    if (typeof entry === 'object' && entry !== null) {
+                        const entryName = entry.exerciseName || loggedExName;
+                        if (entryName && (normalize(entryName).includes(targetClean) || targetClean.includes(normalize(entryName)))) {
+                            const entryId = entry.id || 0;
+                            if (entryId > highestId) {
+                                highestId = entryId;
+                                latestEntry = entry;
+                            }
+                        }
+                    }
+                });
+            }
+        }
+        return latestEntry;
+    }
+
+    function parseBadgeTextValues(badgeText) {
+        if (!badgeText) return null;
+        const openIdx = badgeText.indexOf('(');
+        const closeIdx = badgeText.lastIndexOf(')');
+        if (openIdx !== -1 && closeIdx > openIdx) {
+            const inner = badgeText.substring(openIdx + 1, closeIdx);
+            const parts = inner.split('|');
+            if (parts.length === 3) {
+                const clean = function(str) {
+                    let v = str.replace(/reps?/gi, '').trim();
+                    return (v === '-' || v === '') ? '' : v;
+                };
+                return {
+                    weight: clean(parts[0]),
+                    reps: clean(parts[1]),
+                    level: clean(parts[2])
+                };
+            }
+        }
+        return null;
+    }
+
+    function saveExerciseLogs(exId, logsArray) {
+        localStorage.setItem('log_history_' + exId, JSON.stringify(logsArray));
+    }
+
+    function getCurrentSessionTag() {
+        const month = document.getElementById('monthSelect').value;
+        const week = document.getElementById('weekSelect').value;
+        const session = document.getElementById('sessionSelect').value;
+        return programData[month][week][session].sessionTag;
+    }
+
+    function escapeAttr(str) {
+        return String(str).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+    }
+
+    function loadSession() {
+        updateCounterDisplay();
+        const month = document.getElementById('monthSelect').value;
+        const week = document.getElementById('weekSelect').value;
+        const session = document.getElementById('sessionSelect').value;
+        const currentData = programData[month][week][session];
+
+        let html = '<div class="section-banner">' + currentData.title + '</div>';
+
+        html += '<div class="routine-box">' +
+                '<div class="routine-title">🔥 Dynamic Warm-Up & Mobility</div>' +
+                '<ul class="routine-list">' +
+                    currentData.warmups.map(function(item) { return '<li>' + item + '</li>'; }).join('') +
+                '</ul>' +
+            '</div>';
+
+        currentData.exercises.forEach(function(ex) {
+            const logs = getExerciseLogs(ex.id, ex.legacyId);
+            let latestLog = logs.length > 0 ? logs[logs.length - 1] : null;
+
+            const globalLatestLog = findLatestLogForExercise(ex.name);
+
+            if (globalLatestLog && (!latestLog || globalLatestLog.id > latestLog.id)) {
+                latestLog = globalLatestLog;
+            }
+
+            let lastLogText = 'No history logged yet.';
+            let initWt = '';
+            let initReps = '';
+            let initLvl = '';
+
+            if (latestLog) {
+                if (typeof latestLog === 'object') {
+                    lastLogText = 'Last logged: ' + (latestLog.timestamp || 'Previous') + ' (' + (latestLog.weight || '-') + ' | ' + (latestLog.reps || '-') + ' reps | ' + (latestLog.level || '-') + ')';
+                    if (latestLog.weight && latestLog.weight !== '-') initWt = latestLog.weight;
+                    if (latestLog.reps && latestLog.reps !== '-') initReps = latestLog.reps;
+                    if (latestLog.level && latestLog.level !== '-') initLvl = latestLog.level;
+                } else if (typeof latestLog === 'string') {
+                    lastLogText = latestLog;
+                }
+            }
+
+            if (!initWt && !initReps && !initLvl && lastLogText) {
+                const parsed = parseBadgeTextValues(lastLogText);
+                if (parsed) {
+                    initWt = parsed.weight;
+                    initReps = parsed.reps;
+                    initLvl = parsed.level;
+                }
+            }
+
+            html += '<div class="card">' +
+                    '<div class="card-header">' +
+                        '<span class="ex-title">' + ex.name + '</span>' +
+                        '<div style="display: flex; gap: 6px; align-items: center;">' +
+                            '<span class="ex-cat">' + ex.cat + '</span>' +
+                            '<button class="btn-demo" data-exname="' + escapeAttr(ex.name) + '" onclick="openDemoFromBtn(this)">🎥 Demo</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="target-tag">' + ex.target + '</div>' +
+                    '<div class="instructions">' + ex.instructions + '</div>' +
+                    '<div class="log-grid">' +
+                        '<div class="input-group">' +
+                            '<label>Weight</label>' +
+                            '<input type="text" id="input_wt_' + ex.id + '" value="' + escapeAttr(initWt) + '" placeholder="e.g. 45 lbs">' +
+                        '</div>' +
+                        '<div class="input-group">' +
+                            '<label>Reps</label>' +
+                            '<input type="text" id="input_reps_' + ex.id + '" value="' + escapeAttr(initReps) + '" placeholder="e.g. 10,10,12">' +
+                        '</div>' +
+                        '<div class="input-group">' +
+                            '<label>Level / Pin</label>' +
+                            '<input type="text" id="input_lvl_' + ex.id + '" value="' + escapeAttr(initLvl) + '" placeholder="e.g. Lvl 5">' +
+                        '</div>' +
+                        '<div class="action-buttons">' +
+                            '<button class="btn btn-save" data-exid="' + escapeAttr(ex.id) + '" data-legacyid="' + escapeAttr(ex.legacyId || '') + '" data-exname="' + escapeAttr(ex.name) + '" onclick="saveLogFromBtn(this)">Save</button>' +
+                            '<button class="btn btn-clear" onclick="clearInputs(\'' + ex.id + '\')" title="Clear inputs">Clear</button>' +
+                        '</div>' +
+                    '</div>' +
+                    '<div class="latest-log-badge" id="badge_' + ex.id + '">' + lastLogText + '</div>' +
+                '</div>';
+        });
+
+        html += '<div class="routine-box">' +
+                '<div class="routine-title">🧘 Cool-Down & Flexibility Stretches</div>' +
+                '<ul class="routine-list">' +
+                    currentData.cooldowns.map(function(item) { return '<li>' + item + '</li>'; }).join('') +
+                '</ul>' +
+            '</div>';
+
+        document.getElementById('exerciseList').innerHTML = html;
+
+        const key = 'complete_' + month + '_' + week + '_' + session;
+        const isComplete = localStorage.getItem(key) === 'true';
+        updateCompleteButton(isComplete);
+    }
+
+    function saveLogFromBtn(btn) {
+        const exId = btn.getAttribute('data-exid');
+        const legacyId = btn.getAttribute('data-legacyid');
+        const exName = btn.getAttribute('data-exname');
+        saveLog(exId, legacyId, exName);
+    }
+
+    function saveLog(exId, legacyId, exName) {
+        const wtInput = document.getElementById('input_wt_' + exId);
+        const repsInput = document.getElementById('input_reps_' + exId);
+        const lvlInput = document.getElementById('input_lvl_' + exId);
+
+        const wt = wtInput.value.trim();
+        const reps = repsInput.value.trim();
+        const lvl = lvlInput.value.trim();
+
+        if (!wt && !reps && !lvl) {
+            alert("Please enter a weight, rep count, or level before saving!");
+            return;
+        }
+
+        const now = new Date();
+        const timestamp = now.toLocaleDateString('en-US', { 
+            month: 'short', 
+            day: 'numeric', 
+            year: 'numeric' 
+        });
+
+        const newEntry = {
+            id: Date.now(),
+            timestamp: timestamp,
+            sessionTag: getCurrentSessionTag(),
+            exerciseName: exName,
+            weight: wt || '-',
+            reps: reps || '-',
+            level: lvl || '-'
+        };
+
+        const logs = getExerciseLogs(exId, legacyId);
+        logs.push(newEntry);
+        saveExerciseLogs(exId, logs);
+
+        const badge = document.getElementById('badge_' + exId);
+        if (badge) {
+            badge.innerText = 'Last logged: ' + timestamp + ' (' + newEntry.weight + ' | ' + newEntry.reps + ' reps | ' + newEntry.level + ')';
+        }
+
+        if (document.getElementById('historyContainer').style.display === 'block') {
+            renderHistory();
+        }
+    }
+
+    function clearInputs(exId) {
+        document.getElementById('input_wt_' + exId).value = '';
+        document.getElementById('input_reps_' + exId).value = '';
+        document.getElementById('input_lvl_' + exId).value = '';
+    }
+
+    function deleteSingleLogEntry(exId, logId) {
+        if (confirm("Delete this log entry?")) {
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key.startsWith('log_history_')) {
+                    let logs = [];
+                    try { logs = JSON.parse(localStorage.getItem(key)); } catch(e) {}
+                    if (Array.isArray(logs)) {
+                        const filtered = logs.filter(function(item) { return typeof item === 'object' && item.id !== logId; });
+                        if (filtered.length !== logs.length) {
+                            localStorage.setItem(key, JSON.stringify(filtered));
+                        }
+                    }
+                }
+            }
+            renderHistory();
+            loadSession();
+        }
+    }
+
+    function toggleSessionComplete() {
+        const month = document.getElementById('monthSelect').value;
+        const week = document.getElementById('weekSelect').value;
+        const session = document.getElementById('sessionSelect').value;
+        const key = 'complete_' + month + '_' + week + '_' + session;
+        
+        const currentState = localStorage.getItem(key) === 'true';
+        localStorage.setItem(key, (!currentState).toString());
+
+        let currentCount = parseInt(localStorage.getItem('lifetime_workout_count') || '33', 10);
+        if (!currentState) {
+            currentCount += 1;
+        } else {
+            currentCount = Math.max(0, currentCount - 1);
+        }
+        localStorage.setItem('lifetime_workout_count', currentCount.toString());
+        updateCounterDisplay();
+
+        updateCompleteButton(!currentState);
+    }
+
+    function updateCompleteButton(isComplete) {
+        const btn = document.getElementById('completeBtn');
+        if (isComplete) {
+            btn.innerHTML = '↩️ Undo Session Completion';
+            btn.className = 'btn btn-complete btn-undo';
+        } else {
+            btn.innerHTML = '✅ Mark Session Complete';
+            btn.className = 'btn btn-complete';
+        }
+    }
+
+    function toggleHistoryView() {
+        const histContainer = document.getElementById('historyContainer');
+        if (histContainer.style.display === 'block') {
+            histContainer.style.display = 'none';
+        } else {
+            renderHistory();
+            histContainer.style.display = 'block';
+        }
+    }
+
+    function renderHistory() {
+        const sessionMap = {};
+        const seenEntries = new Set();
+
+        for (let i = 0; i < localStorage.length; i++) {
+            const key = localStorage.key(i);
+            if (key.startsWith('log_history_')) {
+                const exId = key.replace('log_history_', '');
+                const logs = getExerciseLogs(exId, null);
+                const meta = exerciseMetaMap[exId] || { name: exId.toUpperCase(), sessionTag: 'Workout Session' };
+
+                logs.forEach(function(entry) {
+                    if (typeof entry === 'object' && entry !== null) {
+                        const tag = entry.sessionTag || meta.sessionTag;
+                        const exName = entry.exerciseName || meta.name;
+                        const weight = entry.weight || '-';
+                        const reps = entry.reps || '-';
+                        const level = entry.level || '-';
+                        const time = entry.timestamp || 'Previous';
+
+                        const uniqueSig = tag + '|' + time + '|' + exName + '|' + weight + '|' + reps + '|' + level;
+                        if (seenEntries.has(uniqueSig)) return;
+                        seenEntries.add(uniqueSig);
+
+                        const groupKey = tag + '___' + time;
+
+                        if (!sessionMap[groupKey]) {
+                            sessionMap[groupKey] = {
+                                sessionTag: tag,
+                                timestamp: time,
+                                items: []
+                            };
+                        }
+
+                        sessionMap[groupKey].items.push({
+                            exId: exId,
+                            logId: entry.id || Date.now(),
+                            exercise: exName,
+                            weight: weight,
+                            reps: reps,
+                            level: level
+                        });
+                    }
+                });
+            }
+        }
+
+        const historyContent = document.getElementById('historyContent');
+        const sortedGroups = Object.values(sessionMap);
+
+        if (sortedGroups.length === 0) {
+            historyContent.innerHTML = '<div class="empty-history">No logged workouts found. Import logs or hit "Save" on exercises!</div>';
+            return;
+        }
+
+        sortedGroups.sort(function(a, b) {
+            const idA = (a.items[0] && a.items[0].logId) ? a.items[0].logId : 0;
+            const idB = (b.items[0] && b.items[0].logId) ? b.items[0].logId : 0;
+            return idB - idA;
+        });
+
+        let html = '';
+
+        sortedGroups.forEach(function(group) {
+            html += '<div class="session-group-card">' +
+                    '<div class="session-group-header">' +
+                        '<span class="session-group-title">🏋️ ' + group.sessionTag + '</span>' +
+                        '<span class="session-group-date">📅 ' + group.timestamp + '</span>' +
+                    '</div>';
+
+            group.items.forEach(function(item) {
+                html += '<div class="session-item-row">' +
+                        '<span><strong>' + item.exercise + '</strong></span>' +
+                        '<span>Wt: ' + item.weight + '</span>' +
+                        '<span>Reps: ' + item.reps + '</span>' +
+                        '<span>Lvl: ' + item.level + '</span>' +
+                        '<button class="btn-row-del" onclick="deleteSingleLogEntry(\'' + item.exId + '\', ' + item.logId + ')" title="Delete entry">🗑️</button>' +
+                    '</div>';
+            });
+
+            html += '</div>';
+        });
+
+        historyContent.innerHTML = html;
+    }
+
+    function clearAllHistory() {
+        if (confirm("Are you sure you want to permanently delete all logged history and reset counter?")) {
+            Object.keys(localStorage).forEach(function(key) {
+                if (key.startsWith('log_history_') || key.startsWith('complete_') || key.startsWith('log_wt_') || key.startsWith('log_reps_') || key.startsWith('log_lvl_')) {
+                    localStorage.removeItem(key);
+                }
+            });
+            localStorage.setItem('lifetime_workout_count', '33');
+            loadSession();
+            renderHistory();
+        }
+    }
+
+    function exportData() {
+        let exportObj = {
+            lifetime_workout_count: localStorage.getItem('lifetime_workout_count') || '33'
+        };
+        for (let i = 0; i < localStorage.length; i++) {
+            let key = localStorage.key(i);
+            if (key.startsWith('log_history_') || key.startsWith('complete_')) {
+                exportObj[key] = localStorage.getItem(key);
+            }
+        }
+
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(exportObj, null, 2));
+        let downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        downloadAnchor.setAttribute("download", "workout_history_backup.json");
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+    }
+
+    function triggerImport() {
+        document.getElementById('importInput').click();
+    }
+
+    function deriveHistoricalDate(code) {
+        const match = code.match(/w(\d)s([abc])/i);
+        if (!match) return "Historical Log";
+
+        const weekNum = parseInt(match[1], 10);
+        const sessType = match[2].toLowerCase();
+        
+        const baseDate = new Date();
+        baseDate.setDate(baseDate.getDate() - (28 - (weekNum - 1) * 7));
+        
+        if (sessType === 'b') baseDate.setDate(baseDate.getDate() + 2);
+        if (sessType === 'c') baseDate.setDate(baseDate.getDate() + 4);
+
+        return baseDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function importData(event) {
+        const fileReader = new FileReader();
+        fileReader.onload = function(e) {
+            try {
+                const importedObj = JSON.parse(e.target.result);
+                let importedCount = 0;
+                const legacyGroups = {};
+
+                Object.keys(importedObj).forEach(function(key) {
+                    let val = importedObj[key];
+
+                    if (key === 'lifetime_workout_count') {
+                        localStorage.setItem(key, typeof val === 'string' ? val : JSON.stringify(val));
+                        return;
+                    }
+
+                    if (key.startsWith('log_history_')) {
+                        let parsedVal = val;
+                        if (typeof val === 'string') {
+                            try { parsedVal = JSON.parse(val); } catch (err) {}
+                        }
+                        if (Array.isArray(parsedVal)) {
+                            localStorage.setItem(key, JSON.stringify(parsedVal));
+                            importedCount += parsedVal.length;
+                        }
+                        return;
+                    }
+
+                    if (key.startsWith('log_wt_') || key.startsWith('log_reps_') || key.startsWith('log_lvl_')) {
+                        let fieldType = '';
+                        let code = '';
+
+                        if (key.startsWith('log_wt_')) {
+                            fieldType = 'weight';
+                            code = key.replace('log_wt_', '');
+                        } else if (key.startsWith('log_reps_')) {
+                            fieldType = 'reps';
+                            code = key.replace('log_reps_', '');
+                        } else if (key.startsWith('log_lvl_')) {
+                            fieldType = 'level';
+                            code = key.replace('log_lvl_', '');
+                        }
+
+                        if (!legacyGroups[code]) {
+                            legacyGroups[code] = { weight: '-', reps: '-', level: '-' };
+                        }
+                        legacyGroups[code][fieldType] = val && val.trim() !== '' ? val : '-';
+                    }
+                });
+
+                Object.keys(legacyGroups).forEach(function(code, index) {
+                    const group = legacyGroups[code];
+                    if (group.weight !== '-' || group.reps !== '-' || group.level !== '-') {
+                        const targetKey = code.startsWith('m') ? code : 'm1' + code;
+                        const derivedDate = deriveHistoricalDate(code);
+                        const meta = exerciseMetaMap[targetKey] || { sessionTag: 'Week ' + code.charAt(1).toUpperCase() + ' - Session ' + code.charAt(3).toUpperCase() };
+
+                        const legacyEntry = {
+                            id: Date.now() - (5000000 - index * 10000),
+                            timestamp: derivedDate,
+                            sessionTag: meta.sessionTag,
+                            exerciseName: meta.name || '',
+                            weight: group.weight,
+                            reps: group.reps,
+                            level: group.level
+                        };
+
+                        let existingLogs = [];
+                        const existingRaw = localStorage.getItem('log_history_' + targetKey);
+                        if (existingRaw) {
+                            try { existingLogs = JSON.parse(existingRaw); } catch(err) {}
+                        }
+                        existingLogs.push(legacyEntry);
+                        localStorage.setItem('log_history_' + targetKey, JSON.stringify(existingLogs));
+                        importedCount++;
+                    }
+                });
+
+                alert('Success! Imported and grouped ' + importedCount + ' logged exercise set entries.');
+                loadSession();
+                if (document.getElementById('historyContainer').style.display === 'block') {
+                    renderHistory();
+                }
+            } catch (err) {
+                alert('Invalid JSON file format. Please check your backup file.');
+            }
+        };
+        if (event.target.files[0]) {
+            fileReader.readAsText(event.target.files[0]);
+        }
+    }
+
+    autoSelectCurrentMonth();
+    loadSession();
+</script>
+</body>
+</html>
